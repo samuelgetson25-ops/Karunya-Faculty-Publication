@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faculty Publications | University Library</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#182233;--mute:#586478;--main:#173f6b;--mark:#b8860b;--line:#d9dee7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#101722;--card:#182233;--ink:#e8edf5;--mute:#a6b1c2;--main:#9cc3f0;--mark:#e0b34c;--line:#2c394e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header,main{max-width:860px;margin:auto;padding:20px}
+header{border-bottom:4px solid var(--mark)}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.25}
+h1{margin:0}a{color:var(--main)}
+input,select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);margin:0 8px 8px 0;max-width:100%}
+.person{display:block;background:var(--card);border-left:4px solid var(--main);padding:10px 14px;margin:8px 0;text-decoration:none}
+.person span{display:block;color:var(--mute)}
+li{margin-bottom:12px}.mute{color:var(--mute);overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><h1><a href="#">Faculty Publications</a></h1><div class="mute">University Library research repository</div></header>
+<main id="app">Loading records…</main>
+<script>
+const app = document.getElementById('app');
+let faculty = [], query = '', dept = '';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link = (url, text) => /^https?:\/\//i.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>` : '';
+const newest = list => [...(list || [])].sort((a, b) => b.year - a.year);
+
+function directory() {
+  const depts = [...new Set(faculty.map(f => f.department))].sort();
+  app.innerHTML = `<input id="q" type="search" aria-label="Search" placeholder="Search name, title or research area" value="${esc(query)}">
+    <select id="d" aria-label="Department"><option value="">All departments</option>${depts.map(d => `<option ${d === dept ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+    <div id="list"></div>`;
+  const list = () => {
+    const found = faculty.filter(f => (!dept || f.department === dept) &&
+      JSON.stringify(f).toLowerCase().includes(query.toLowerCase()));
+    document.getElementById('list').innerHTML = depts.map(d => {
+      const people = found.filter(f => f.department === d);
+      return people.length ? `<h2>${esc(d)}</h2>` + people.map(f =>
+        `<a class="person" href="#${encodeURIComponent(f.id)}">${esc(f.name)}<span>${esc(f.designation)}. ${(f.publications || []).length} publications, ${(f.patents || []).length} patents</span></a>`).join('') : '';
+    }).join('') || '<p>No matching faculty. Try a shorter search or choose all departments.</p>';
+  };
+  document.getElementById('q').oninput = e => { query = e.target.value; list(); };
+  document.getElementById('d').onchange = e => { dept = e.target.value; list(); };
+  list();
+}
+
+function profile(f) {
+  const pubs = newest(f.publications).map(p => `<li><strong>${esc(p.title)}</strong><br>${esc(p.authors)}<br>
+    <span class="mute">${esc(p.venue)}, ${esc(p.year)}. ${esc(p.type)}</span> ${link(p.doi ? 'https://doi.org/' + p.doi : p.url, 'View publication')}</li>`).join('');
+  const pats = newest(f.patents).map(p => `<li><strong>${esc(p.title)}</strong><br>${esc(p.inventors)}<br>
+    <span class="mute">Number ${esc(p.number)}, ${esc(p.year)}. ${esc(p.status)}</span> ${link(p.url, 'View patent')}</li>`).join('');
+  app.innerHTML = `<p><a href="#">Back to all faculty</a></p><h2>${esc(f.name)}</h2>
+    <p>${esc(f.designation)}, ${esc(f.department)}<br>${esc(f.qualification)}</p>
+    <p>${f.email ? `<a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : ''}<br>${link(f.orcid, 'ORCID')} ${link(f.scholar, 'Google Scholar')}</p>
+    <p>Research areas: ${esc((f.research || []).join(', '))}</p>
+    <h3>Publications</h3>${pubs ? `<ul>${pubs}</ul>` : '<p>No publications recorded yet.</p>'}
+    <h3>Patents</h3>${pats ? `<ul>${pats}</ul>` : '<p>No patents recorded yet.</p>'}`;
+}
+
+function show() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const f = faculty.find(x => x.id === id);
+  f ? profile(f) : directory();
+  scrollTo(0, 0);
+}
+
+fetch('data/faculty.json')
+  .then(r => { if (!r.ok) throw Error(); return r.json(); })
+  .then(data => { faculty = data; addEventListener('hashchange', show); show(); })
+  .catch(() => app.textContent = 'Could not load data/faculty.json. Check that the file exists and is valid JSON, and open the site through GitHub Pages or a local server.');
+</script>
+</body>
+</html>
