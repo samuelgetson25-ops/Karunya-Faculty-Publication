@@ -31,6 +31,7 @@ p{max-width:68ch}
 .btn.secondary{background:transparent;color:var(--navy);border:2px solid var(--navy)}
 .pub-list{list-style:none;padding:0;display:grid;gap:1.25rem}
 .pub{display:grid;grid-template-columns:140px 1fr;gap:1.25rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.pub.no-poster{grid-template-columns:1fr}
 .pub img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:left;border-radius:6px}
 .pub h3{margin:.1rem 0;font-family:Georgia,serif;font-size:1.25rem}
 .pub h3 a{color:var(--navy);text-decoration:none}
@@ -71,6 +72,21 @@ const faculty = {
         "Suited for crime lovers, forensic pathologists and case investigators."
       ],
       link: "https://notionpress.com/in/read/dead-ends"
+    },
+    {
+      id: "essentials-of-moot-court",
+      title: "Essentials of Moot Court",
+      subtitle: "A Practical Laboratory Guide to Forensic Science and Evidence Examination",
+      authors: "Dr. Raju Nandhakumar & Ms. Anjaly Prasad",
+      role: "By",
+      year: "2026",
+      publisher: "Notion Press",
+      isbn: "9798907226203",
+      about: [
+        "A practical guide for forensic science students on examining evidence, documenting findings, and presenting them in simulated court proceedings."
+      ],
+      link: "https://bookscape.com/product-details/essentials-of-moot-court-a-practical-laboratory-guide-to-forensic-science-and-e-9798907226203",
+      linkLabel: "View book listing"
     }
   ]
 };
@@ -91,15 +107,15 @@ function authorView(){
     <h2>Publications</h2>
     <ul class="pub-list">
       ${faculty.publications.map(p => `
-        <li class="pub">
-          <a href="#${esc(p.id)}" aria-label="Open ${esc(p.title)}"><img src="${p.poster}" alt="${esc(p.title)} poster"></a>
+        <li class="pub${p.poster ? "" : " no-poster"}">
+          ${p.poster ? `<a href="#${esc(p.id)}" aria-label="Open ${esc(p.title)}"><img src="${esc(p.poster)}" alt="${esc(p.title)} poster"></a>` : ""}
           <div>
             <h3><a href="#${esc(p.id)}">${esc(p.title)}: ${esc(p.subtitle)}</a></h3>
             <div class="year">${esc(p.year)} &middot; ${esc(p.role)} ${esc(p.authors)}</div>
             <p>${esc(p.about[0].split(". ")[0])}.</p>
             <div class="links">
               <a href="#${esc(p.id)}">View details</a>
-              <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Read the book</a>
+              <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.linkLabel || "Read the book")}</a>
             </div>
           </div>
         </li>`).join("")}
@@ -111,17 +127,19 @@ function bookView(p){
   navLink.textContent = "\u2190 Back to " + faculty.name + "\u2019s publications";
   navLink.href = "#";
   app.innerHTML = `
-    <img class="poster" src="${p.poster}" alt="Faculty Publications poster for ${esc(p.title)}">
+    ${p.poster ? `<img class="poster" src="${esc(p.poster)}" alt="Faculty Publications poster for ${esc(p.title)}">` : ""}
     <h1>${esc(p.title)}</h1>
     <p class="subtitle">${esc(p.subtitle)}</p>
     <dl class="meta">
       <div><dt>${esc(p.role)}</dt><dd>${esc(p.authors)}</dd></div>
       <div><dt>Year of publication</dt><dd>${esc(p.year)}</dd></div>
-      <div><dt>Added to repository</dt><dd>${esc(p.added)}</dd></div>
+      ${p.publisher ? `<div><dt>Publisher</dt><dd>${esc(p.publisher)}</dd></div>` : ""}
+      ${p.isbn ? `<div><dt>ISBN-13</dt><dd>${esc(p.isbn)}</dd></div>` : ""}
+      ${p.added ? `<div><dt>Added to repository</dt><dd>${esc(p.added)}</dd></div>` : ""}
     </dl>
     <h2>About the book</h2>
     ${p.about.map(t => `<p>${esc(t)}</p>`).join("")}
-    <a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Read the book</a>
+    <a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.linkLabel || "Read the book")}</a>
     <a class="btn secondary" href="#">All publications by this author</a>`;
 }
 

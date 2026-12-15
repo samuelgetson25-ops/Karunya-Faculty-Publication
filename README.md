@@ -1,18 +1,17 @@
-# Faculty Publications Repository
+# Karunya Faculty Publications
 
-## Put it online
-1. Create a public GitHub repository, for example `faculty-publications`.
-2. Upload `index.html`, `README.md` and the `data` folder (Add file > Upload files).
-3. Open Settings > Pages, choose "Deploy from a branch", then `main` and `/ (root)`, and save.
-4. After a few minutes the site is at `https://YOUR-USERNAME.github.io/faculty-publications/`.
+This repository contains a standalone HTML publication page for Dr. Raju Nandhakumar. The page and its publication records are both in `index.html`; there is no separate data file or build step.
 
-## Add or update faculty
-Edit `data/faculty.json`. Copy one record, give it a unique `id`, and change the details.
-A new `department` value creates a new section automatically.
-Replace the sample records before sharing the site.
+## Add or update a publication
 
-Everything here is public. Add only details that faculty have agreed to publish.
+Edit the `faculty.publications` array in `index.html`. Each record needs a unique `id`, which also forms its detail link (for example, `#essentials-of-moot-court`). Add the title, subtitle, authors, publication year, summary, and a verified book link. Optional fields include the poster, publisher, ISBN, and the date added to the repository. Use `linkLabel` to distinguish a book listing from a full-text link.
 
-## Test on your computer
-Run `python -m http.server` in this folder and open http://localhost:8000
-(double-clicking index.html will not load the data).
+Only add details and images that are approved for public use. Leave the poster field out if no approved image is available.
+
+## Preview locally
+
+Open `index.html` in a browser. Select a title to see its details, then return to the publication list.
+
+## Publish with GitHub Pages
+
+In the repository's **Settings → Pages**, select **Deploy from a branch**, then select `main` and `/ (root)`. Use the site URL shown by GitHub once it deploys.
